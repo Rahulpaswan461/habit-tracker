@@ -12,6 +12,9 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().optional().transform((v) => v || undefined),
   // Optional: shown on the privacy policy and account-deletion pages.
   SUPPORT_EMAIL: z.string().optional().transform((v) => v || undefined),
+  // Optional: one account for app store reviewers that signs in with a fixed code instead of an email.
+  REVIEW_EMAIL: z.string().optional().transform((v) => (v ? v.trim().toLowerCase() : undefined)),
+  REVIEW_CODE: z.string().optional().transform((v) => v || undefined),
 });
 
 export type Config = {
@@ -23,6 +26,8 @@ export type Config = {
   resendApiKey: string;
   emailFrom: string;
   supportEmail?: string;
+  /** Store review account: signs in with `code` and never gets an email. */
+  review?: { email: string; code: string };
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -34,6 +39,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     }
     if (!e.RESEND_API_KEY!.startsWith('re_')) throw new Error('RESEND_API_KEY should start with re_ (Resend → API Keys).');
     if (!/@/.test(e.EMAIL_FROM!)) throw new Error('EMAIL_FROM must be an address, e.g. "Zenith <login@yourdomain.com>".');
+    if (!!e.REVIEW_EMAIL !== !!e.REVIEW_CODE) throw new Error('Set both REVIEW_EMAIL and REVIEW_CODE, or neither.');
+    if (e.REVIEW_EMAIL && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.REVIEW_EMAIL)) throw new Error('REVIEW_EMAIL must be a plain address, e.g. review@yourdomain.com.');
+    if (e.REVIEW_CODE && !/^\d{6,10}$/.test(e.REVIEW_CODE)) throw new Error('REVIEW_CODE must be 6 to 10 digits.');
     if (e.SUPPORT_EMAIL && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.SUPPORT_EMAIL)) throw new Error('SUPPORT_EMAIL must be a plain address, e.g. help@yourdomain.com.');
     if (!/^https:\/\/.+/.test(e.SUPABASE_URL!)) throw new Error('SUPABASE_URL must start with https://');
     if (e.SUPABASE_SERVICE_KEY!.startsWith('sb_publishable_')) {
@@ -49,5 +57,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     resendApiKey: e.RESEND_API_KEY ?? 're_test',
     emailFrom: e.EMAIL_FROM ?? 'Zenith <test@example.com>',
     supportEmail: e.SUPPORT_EMAIL,
+    review: e.REVIEW_EMAIL && e.REVIEW_CODE ? { email: e.REVIEW_EMAIL, code: e.REVIEW_CODE } : undefined,
   };
 }

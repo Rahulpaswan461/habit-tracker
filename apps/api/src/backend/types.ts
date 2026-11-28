@@ -20,6 +20,8 @@ export interface AuthBackend {
   /** Sends a sign-in code; returns how many digits it has (set in Supabase). */
   sendEmailCode(email: string): Promise<{ codeLength: number }>;
   verifyEmailCode(email: string, code: string): Promise<{ session: Session; user: AuthUser }>;
+  /** Sign in (creating the account if needed) without sending an email. Only for the store review account. */
+  signInWithoutEmail(email: string): Promise<{ session: Session; user: AuthUser }>;
   signInWithIdToken(provider: 'apple', idToken: string): Promise<{ session: Session; user: AuthUser }>;
   refresh(refreshToken: string): Promise<Session>;
   /** Validate an access token; throws 401 when invalid or expired. */

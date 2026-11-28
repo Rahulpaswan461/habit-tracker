@@ -277,3 +277,44 @@ describe('public pages (store links)', () => {
     expect(plain.body).not.toContain('mailto:');
   });
 });
+
+describe('store review account', () => {
+  const REVIEW = { REVIEW_EMAIL: 'Review@Zenith.test', REVIEW_CODE: '246810' };
+  let reviewApp: FastifyInstance;
+  beforeAll(async () => {
+    reviewApp = await buildApp({ config: loadConfig({ NODE_ENV: 'test', ...REVIEW }), auth, data: new PgliteStore(db), logger: false });
+  });
+  afterAll(async () => {
+    await reviewApp.close();
+  });
+  const send = (url: string, payload: object) => reviewApp.inject({ method: 'POST', url, payload, remoteAddress: '10.9.0.1' });
+
+  it('signs in with the fixed code and sends no email', async () => {
+    const started = await send('/v1/auth/email/start', { email: 'review@zenith.test' });
+    expect(started.json()).toEqual({ codeLength: 6 });
+    expect(auth.codes.has('review@zenith.test')).toBe(false);
+    const res = await send('/v1/auth/email/verify', { email: 'review@zenith.test', code: '246810' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().accessToken).toBeTruthy();
+  });
+
+  it('rejects a wrong code for the review account', async () => {
+    const res = await send('/v1/auth/email/verify', { email: 'review@zenith.test', code: '135790' });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error.code).toBe('invalid_code');
+  });
+
+  it('does not let the fixed code work for anyone else', async () => {
+    await send('/v1/auth/email/start', { email: 'someone@zenith.test' });
+    const res = await send('/v1/auth/email/verify', { email: 'someone@zenith.test', code: '246810' });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('checks the settings at startup', () => {
+    const base = { NODE_ENV: 'production', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_KEY: 'sb_secret_x', RESEND_API_KEY: 're_x', EMAIL_FROM: 'Zenith <a@b.co>' };
+    expect(() => loadConfig({ ...base, REVIEW_EMAIL: 'r@b.co' })).toThrow('both');
+    expect(() => loadConfig({ ...base, REVIEW_EMAIL: 'r@b.co', REVIEW_CODE: '12' })).toThrow('6 to 10 digits');
+    expect(loadConfig({ ...base, REVIEW_EMAIL: ' R@B.co ', REVIEW_CODE: '246810' }).review).toEqual({ email: 'r@b.co', code: '246810' });
+    expect(loadConfig(base).review).toBeUndefined();
+  });
+});

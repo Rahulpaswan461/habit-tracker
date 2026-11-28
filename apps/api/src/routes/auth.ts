@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { emailSchema } from '@zenith/core';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -14,7 +15,12 @@ const redirectSchema = z
   .max(300)
   .refine((u) => /^(exp|exps|zenith):\/\//.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(u), 'Unsupported redirect URL');
 
-export async function authRoutes(app: FastifyInstance, { auth, data }: Deps) {
+/** Constant-time compare, so response timing never hints at the review code. */
+const sameCode = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+export async function authRoutes(app: FastifyInstance, { auth, data, config }: Deps) {
+  const isReview = (email: string) => !!config.review && email.trim().toLowerCase() === config.review.email;
+
   /** Create the profile on first sign-in and return the session the app stores. */
   const finish = async (session: Session, user: AuthUser) => {
     const { profile, isNew } = await data.ensureProfile(user.id, user.name);
@@ -25,11 +31,19 @@ export async function authRoutes(app: FastifyInstance, { auth, data }: Deps) {
 
   app.post('/auth/email/start', strictLimit(20), async (req) => {
     const { email } = z.strictObject({ email: emailSchema }).parse(req.body);
+    // The store review account uses its fixed code: no email is sent.
+    if (isReview(email)) return { codeLength: config.review!.code.length };
     return auth.sendEmailCode(email);
   });
 
   app.post('/auth/email/verify', strictLimit(10), async (req) => {
     const { email, code } = z.strictObject({ email: emailSchema, code: z.string().regex(/^\d{6,10}$/) }).parse(req.body);
+    if (isReview(email)) {
+      if (!sameCode(code, config.review!.code)) throw badRequest('invalid_code', 'That code is wrong or has expired. Request a new one.');
+      req.log.info('store review account signed in');
+      const { session, user } = await auth.signInWithoutEmail(email);
+      return finish(session, user);
+    }
     const { session, user } = await auth.verifyEmailCode(email, code);
     return finish(session, user);
   });

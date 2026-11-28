@@ -44,6 +44,11 @@ export class FakeAuth implements AuthBackend {
     return { session: await this.session(user), user };
   }
 
+  async signInWithoutEmail(email: string) {
+    const user = await this.createUser(email);
+    return { session: await this.session(user), user };
+  }
+
   async signInWithIdToken(_provider: 'apple', idToken: string) {
     if (idToken.startsWith('bad')) throw unauthorized('Apple sign-in could not be verified.');
     const user = await this.createUser(`${idToken}@privaterelay.appleid.com`, 'Apple Person');

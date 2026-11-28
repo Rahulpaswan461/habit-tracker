@@ -121,6 +121,17 @@ export class SupabaseAuth implements AuthBackend {
    */
   async sendEmailCode(email: string) {
     this.throttle.take(email);
+    const code = await this.mintCode(email);
+    await this.mailer.sendSignInCode(email, code);
+    return { codeLength: code.length };
+  }
+
+  async signInWithoutEmail(email: string) {
+    return this.verifyEmailCode(email, await this.mintCode(email));
+  }
+
+  /** A one-time code from Supabase (creates the user if needed). Supabase sends no email for it. */
+  private async mintCode(email: string): Promise<string> {
     let code: string | undefined;
     try {
       const link = await this.sb.call<{ email_otp?: string; properties?: { email_otp?: string } }>('/auth/v1/admin/generate_link', {
@@ -132,8 +143,7 @@ export class SupabaseAuth implements AuthBackend {
       authError(e, new HttpError(503, 'email_unavailable', 'We could not send the email right now. Try again in a minute.'));
     }
     if (!code) throw new HttpError(503, 'email_unavailable', 'We could not send the email right now. Try again in a minute.', { status: 0, message: 'Supabase returned no code' });
-    await this.mailer.sendSignInCode(email, code);
-    return { codeLength: code.length };
+    return code;
   }
 
   async verifyEmailCode(email: string, code: string) {
