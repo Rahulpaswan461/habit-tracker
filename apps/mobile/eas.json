@@ -17,13 +17,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://REPLACE-WITH-YOUR-API-HOST/v1"
+        "EXPO_PUBLIC_API_URL": "https://habit-tracker-production-fbdf7963.up.railway.app/v1"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://REPLACE-WITH-YOUR-API-HOST/v1"
+        "EXPO_PUBLIC_API_URL": "https://habit-tracker-production-fbdf7963.up.railway.app/v1"
       }
     }
   },
