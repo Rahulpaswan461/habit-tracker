@@ -1,0 +1,28 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+coverage/
+*.log
+.DS_Store
+# Expo
+apps/mobile/.expo/
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.data/
+# Added by code-review-graph
+.code-review-graph/
+# Expo must run from apps/mobile; these appear if it is run from the root by mistake
+/android/
+/ios/
+/.expo/
+.claude
+DockerFile
+docs

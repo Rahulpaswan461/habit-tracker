@@ -1,0 +1,10 @@
+# Generated or third-party code — keep the graph to source we own.
+apps/mobile/android/**
+apps/mobile/ios/**
+**/node_modules/**
+**/.expo/**
+**/dist/**
+apps/api/.data/**
+android/**
+ios/**
+.expo/**

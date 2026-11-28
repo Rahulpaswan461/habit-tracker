@@ -1,0 +1,18 @@
+{
+  "name": "zenith",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @zenith/api",
+    "dev:mobile": "npm run start -w @zenith/mobile",
+    "test": "npm test -w @zenith/core && npm test -w @zenith/api",
+    "typecheck": "npm run typecheck -w @zenith/core && npm run typecheck -w @zenith/api && npm run typecheck -w @zenith/mobile",
+    "start": "npm run dev:mobile"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
