@@ -10,6 +10,7 @@ import type { Config } from './config';
 import { HttpError, unauthorized } from './errors';
 import { authRoutes } from './routes/auth';
 import { meRoutes } from './routes/me';
+import { pageRoutes } from './routes/pages';
 import { syncRoutes } from './routes/sync';
 
 declare module 'fastify' {
@@ -100,6 +101,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   });
 
   app.get('/health', async () => ({ ok: true }));
+  await pageRoutes(app, opts.config);
 
   await app.register(
     async (v1) => {

@@ -18,11 +18,13 @@ import { initDb } from '../db/database';
 import { setAfterWrite } from '../db/repo';
 import { useData } from '../hooks/useData';
 import { refreshReminders } from '../lib/actions';
+import { initMonitoring, setMonitoringUser, wrapRoot } from '../lib/monitoring';
 import { syncHealth } from '../lib/health';
 import { useSession } from '../lib/session';
 import { scheduleSync, syncNow } from '../sync/engine';
 import { colors } from '../theme/tokens';
 
+initMonitoring();
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Expo Go always prints these on import; Zenith only uses local notifications, which Expo Go supports.
@@ -44,10 +46,13 @@ async function refreshAll() {
   await refreshReminders();
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
   const status = useSession((s) => s.status);
   const onboarded = useSession((s) => s.onboarded);
+  const userId = useSession((s) => s.user?.id ?? null);
+
+  useEffect(() => setMonitoringUser(userId), [userId]);
 
   useEffect(() => {
     void initDb().then(() => useSession.getState().restore());
@@ -96,3 +101,5 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+export default wrapRoot(RootLayout);

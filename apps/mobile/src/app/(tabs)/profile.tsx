@@ -1,9 +1,11 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as LocalAuthentication from 'expo-local-authentication';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { Avatar, Card, Group, Icon, ListRow, Screen, ScreenHeader, Text } from '../../components/ui';
+import { WEB_URL } from '../../config';
 import { getMeta, setMeta } from '../../db/repo';
 import { useData } from '../../hooks/useData';
 import { refreshReminders, useUi } from '../../lib/actions';
@@ -228,6 +230,7 @@ export default function Profile() {
         <ListRow icon="lock-outline" color={colors.violet} title="App lock" detail="Face ID or fingerprint" right={<Toggle value={lockOn} onChange={toggleLock} label="App lock" />} />
         <ListRow icon="cloud-sync-outline" color={colors.cyan} title={syncing ? 'Syncing…' : 'Sync now'} detail={lastSync ? `Last synced ${new Date(Number(lastSync)).toLocaleString()}` : 'Not synced yet'} onPress={sync} />
         <ListRow icon="download-outline" color={colors.green} title="Export my data" detail="CSV file" onPress={() => exportCsv().catch(() => Alert.alert('Export failed', 'Try again in a moment.'))} />
+        <ListRow icon="file-document-outline" color={colors.textMuted} title="Privacy policy" onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/privacy`)} />
       </Group>
 
       <Group title="Account">

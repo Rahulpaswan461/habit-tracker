@@ -15,3 +15,6 @@ function devApiUrl(): string {
 
 /** Set EXPO_PUBLIC_API_URL for staging/production builds. */
 export const API_URL = process.env.EXPO_PUBLIC_API_URL || devApiUrl();
+
+/** Public web pages served by the API (privacy policy, account deletion). */
+export const WEB_URL = API_URL.replace(/\/v1\/?$/, '');

@@ -1,8 +1,8 @@
-// Default Expo config (monorepo support is automatic) plus what expo-sqlite needs on web:
+// Expo's default config wrapped by Sentry (readable crash stack traces), plus what expo-sqlite needs on web:
 // .wasm assets and cross-origin isolation headers for SharedArrayBuffer.
-const { getDefaultConfig } = require('expo/metro-config');
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 
-const config = getDefaultConfig(__dirname);
+const config = getSentryExpoConfig(__dirname);
 config.resolver.assetExts.push('wasm');
 config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
   res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');

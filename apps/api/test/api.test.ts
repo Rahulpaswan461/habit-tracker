@@ -248,3 +248,32 @@ describe('account deletion', () => {
     expect(Number(left.rows[0]!.n)).toBe(0);
   });
 });
+
+describe('public pages (store links)', () => {
+  it('serves the privacy policy as HTML', async () => {
+    const res = await app.inject({ method: 'GET', url: '/privacy' });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toContain('text/html');
+    expect(res.body).toContain('Privacy policy');
+    expect(res.body).toContain('href="/delete-account"');
+  });
+
+  it('serves the account deletion page and its script', async () => {
+    const page = await app.inject({ method: 'GET', url: '/delete-account' });
+    expect(page.statusCode).toBe(200);
+    expect(page.body).toContain('<script src="/delete-account.js">');
+    const js = await app.inject({ method: 'GET', url: '/delete-account.js' });
+    expect(js.statusCode).toBe(200);
+    expect(js.headers['content-type']).toContain('javascript');
+    expect(js.body).toContain("call('DELETE', '/me'");
+  });
+
+  it('shows the support email only when it is set', async () => {
+    const withEmail = await buildApp({ config: loadConfig({ NODE_ENV: 'test', SUPPORT_EMAIL: 'help@zenith.test' }), auth, data: new PgliteStore(db), logger: false });
+    const res = await withEmail.inject({ method: 'GET', url: '/privacy' });
+    expect(res.body).toContain('mailto:help@zenith.test');
+    await withEmail.close();
+    const plain = await app.inject({ method: 'GET', url: '/privacy' });
+    expect(plain.body).not.toContain('mailto:');
+  });
+});

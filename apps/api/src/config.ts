@@ -10,6 +10,8 @@ const envSchema = z.object({
   // Resend → API Keys, and a sender on a domain verified in Resend.
   RESEND_API_KEY: z.string().optional().transform((v) => v || undefined),
   EMAIL_FROM: z.string().optional().transform((v) => v || undefined),
+  // Optional: shown on the privacy policy and account-deletion pages.
+  SUPPORT_EMAIL: z.string().optional().transform((v) => v || undefined),
 });
 
 export type Config = {
@@ -20,6 +22,7 @@ export type Config = {
   supabaseServiceKey: string;
   resendApiKey: string;
   emailFrom: string;
+  supportEmail?: string;
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -31,6 +34,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     }
     if (!e.RESEND_API_KEY!.startsWith('re_')) throw new Error('RESEND_API_KEY should start with re_ (Resend → API Keys).');
     if (!/@/.test(e.EMAIL_FROM!)) throw new Error('EMAIL_FROM must be an address, e.g. "Zenith <login@yourdomain.com>".');
+    if (e.SUPPORT_EMAIL && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.SUPPORT_EMAIL)) throw new Error('SUPPORT_EMAIL must be a plain address, e.g. help@yourdomain.com.');
     if (!/^https:\/\/.+/.test(e.SUPABASE_URL!)) throw new Error('SUPABASE_URL must start with https://');
     if (e.SUPABASE_SERVICE_KEY!.startsWith('sb_publishable_')) {
       throw new Error('SUPABASE_SERVICE_KEY must be the secret key (sb_secret_…), not the publishable key.');
@@ -44,5 +48,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     supabaseServiceKey: e.SUPABASE_SERVICE_KEY ?? 'test-key',
     resendApiKey: e.RESEND_API_KEY ?? 're_test',
     emailFrom: e.EMAIL_FROM ?? 'Zenith <test@example.com>',
+    supportEmail: e.SUPPORT_EMAIL,
   };
 }
