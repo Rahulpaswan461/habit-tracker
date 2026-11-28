@@ -316,5 +316,6 @@ describe('store review account', () => {
     expect(() => loadConfig({ ...base, REVIEW_EMAIL: 'r@b.co', REVIEW_CODE: '12' })).toThrow('6 to 10 digits');
     expect(loadConfig({ ...base, REVIEW_EMAIL: ' R@B.co ', REVIEW_CODE: '246810' }).review).toEqual({ email: 'r@b.co', code: '246810' });
     expect(loadConfig(base).review).toBeUndefined();
+    expect(loadConfig({ ...base, REVIEW_EMAIL: '"Review@b.co"', REVIEW_CODE: "'246810' " }).review).toEqual({ email: 'review@b.co', code: '246810' });
   });
 });

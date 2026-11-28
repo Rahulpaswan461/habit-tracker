@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** Railway and .env editors sometimes keep surrounding quotes or spaces; drop them. */
+const clean = (v: string | undefined) => v?.trim().replace(/^(['"])(.*)\1$/, '$2').trim() || undefined;
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().default(4000),
@@ -11,10 +14,10 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().optional().transform((v) => v || undefined),
   EMAIL_FROM: z.string().optional().transform((v) => v || undefined),
   // Optional: shown on the privacy policy and account-deletion pages.
-  SUPPORT_EMAIL: z.string().optional().transform((v) => v || undefined),
+  SUPPORT_EMAIL: z.string().optional().transform(clean),
   // Optional: one account for app store reviewers that signs in with a fixed code instead of an email.
-  REVIEW_EMAIL: z.string().optional().transform((v) => (v ? v.trim().toLowerCase() : undefined)),
-  REVIEW_CODE: z.string().optional().transform((v) => v || undefined),
+  REVIEW_EMAIL: z.string().optional().transform((v) => clean(v)?.toLowerCase()),
+  REVIEW_CODE: z.string().optional().transform(clean),
 });
 
 export type Config = {
