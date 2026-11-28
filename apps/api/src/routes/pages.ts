@@ -47,7 +47,7 @@ function layout(title: string, body: string, script?: string) {
   [hidden] { display:none !important; }
 </style>
 </head>
-<body>
+<body> 
 <main>
   <div class="brand"><span class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ccff00" aria-hidden="true"><path d="M3 13h2.79l4.31-8.21 1.18 8.96 3.22-4.09 3.33 3.34H21v2h-4l-2.33-2.33-4.75 6.06-.98-7.42L7 15H3z"/></svg></span>Zenith</div>
 ${body}
